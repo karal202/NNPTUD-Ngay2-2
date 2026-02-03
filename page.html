@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Bài viết (JSON Server)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #f4f4f4;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        .deleted {
+            text-decoration: line-through;
+            color: #888;
+            background-color: #f8f8f8;
+        }
+        .form-container {
+            background: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        input[type="text"],
+        input[type="number"] {
+            padding: 8px;
+            margin: 6px 8px 6px 0;
+            width: 220px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[readonly] {
+            background: #eee;
+            cursor: not-allowed;
+        }
+        button, input[type="submit"] {
+            padding: 10px 18px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover, input[type="submit"]:hover {
+            background: #45a049;
+        }
+        .btn-cancel {
+            background: #f44336;
+            margin-left: 10px;
+        }
+        .btn-cancel:hover {
+            background: #da190b;
+        }
+        .actions button {
+            margin-right: 6px;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Quản lý Bài viết</h1>
+
+    <!-- Form nhập liệu -->
+    <div class="form-container">
+        <input type="text" id="txt_id" placeholder="ID (để trống khi tạo mới)" readonly>
+        <input type="text" id="txt_title" placeholder="Tiêu đề" required>
+        <input type="number" id="txt_views" placeholder="Lượt xem" min="0" required>
+        
+        <div style="margin-top: 12px;">
+            <input type="submit" value="Lưu" onclick="Save()">
+            <button type="button" class="btn-cancel" onclick="clearForm()" style="display:none;" id="btn_cancel">Hủy</button>
+        </div>
+    </div>
+
+    <!-- Bảng dữ liệu -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tiêu đề</th>
+                <th>Lượt xem</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody id="table_body"></tbody>
+    </table>
+
+    <!-- Load script -->
+    <script src="main.js"></script>
+
+    <!-- Thêm một số hàm hỗ trợ cho form -->
+    <script>
+        // Cho phép click vào dòng để edit
+        function editPost(id) {
+            fetch(`http://localhost:3000/posts/${id}`)
+                .then(res => res.json())
+                .then(post => {
+                    document.getElementById('txt_id').value = post.id;
+                    document.getElementById('txt_title').value = post.title;
+                    document.getElementById('txt_views').value = post.views;
+                    document.getElementById('btn_cancel').style.display = 'inline-block';
+                })
+                .catch(err => console.error(err));
+        }
+
+        function clearForm() {
+            document.getElementById('txt_id').value = '';
+            document.getElementById('txt_title').value = '';
+            document.getElementById('txt_views').value = '';
+            document.getElementById('btn_cancel').style.display = 'none';
+        }
+
+        // Tự động load dữ liệu khi trang mở
+        window.onload = function() {
+            getData();
+        };
+    </script>
+
+</body>
+</html>
